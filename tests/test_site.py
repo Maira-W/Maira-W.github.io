@@ -60,7 +60,7 @@ def test_every_claim_is_backed_by_the_projects_own_readme():
 def test_the_saved_readmes_are_the_ones_the_manifest_names():
     manifest = json.loads((ROOT / "sources" / "MANIFEST.json").read_text(encoding="utf-8"))
     for p in C.PROJECTS:
-        saved = hashlib.sha256((ROOT / "sources" / f"{p['repo']}.README.md").read_bytes()).hexdigest()
+        saved = hashlib.sha256((ROOT / "sources" / f"{p['repo']}.README.md").read_bytes().replace(b"\r\n", b"\n")).hexdigest()
         assert saved == manifest["projects"][p["repo"]]["readme_sha256"], p["repo"]
         assert re.fullmatch(r"[0-9a-f]{40}", manifest["projects"][p["repo"]]["commit"])
 

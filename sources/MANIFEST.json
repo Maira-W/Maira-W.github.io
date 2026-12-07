@@ -2,7 +2,7 @@
   "projects": {
     "pakistan-financial-inclusion": {
       "commit": "f295035bd6bcab5b8c69ccbb546ebb3f6c567231",
-      "readme_sha256": "05d45a01fb3bbaf8aaad5b8ac682085373503e94ff8390e26e42a7fb49da9b78"
+      "readme_sha256": "4127aeb645cff22d647514c92c55f4b141cb5739a3b2f174df1c9fef72286c6c"
     },
     "pakistan-remittance-corridors": {
       "commit": "e200ab47458e019e9a76dc75be98b5412db1471f",

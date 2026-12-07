@@ -97,7 +97,7 @@ def refresh() -> None:
         (SRC / f"{p['repo']}.README.md").write_bytes(readme)
         (SRC / f"{p['repo']}.requirements.txt").write_bytes((repo_dir / "requirements.txt").read_bytes())
         sha = subprocess.run(["git", "-C", str(repo_dir), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-        manifest["projects"][p["repo"]] = {"commit": sha, "readme_sha256": hashlib.sha256(readme).hexdigest()}
+        manifest["projects"][p["repo"]] = {"commit": sha, "readme_sha256": hashlib.sha256(readme.replace(b"\r\n", b"\n")).hexdigest()}
         fig = repo_dir / "docs" / "figures" / p["cover"]["figure"]
         im = Image.open(fig).convert("RGB")
         if im.width > COVER_WIDTH:
