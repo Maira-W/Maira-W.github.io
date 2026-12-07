@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://maira-w.github.io/sitemap.xml

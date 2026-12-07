@@ -1,0 +1,56 @@
+{
+  "projects": {
+    "pakistan-financial-inclusion": {
+      "commit": "f295035bd6bcab5b8c69ccbb546ebb3f6c567231",
+      "readme_sha256": "05d45a01fb3bbaf8aaad5b8ac682085373503e94ff8390e26e42a7fb49da9b78"
+    },
+    "pakistan-remittance-corridors": {
+      "commit": "e200ab47458e019e9a76dc75be98b5412db1471f",
+      "readme_sha256": "989fef5abb8424af1853c388f81296a7d1fb78e9cc5f1aa3845522c19658e14b"
+    },
+    "psx-sector-risk-return": {
+      "commit": "4b7e969d7bb6e8d4d2c53d842a9b6b51222b3f20",
+      "readme_sha256": "ff52a53943951cbd870cc330b74f4114f95e0bd0b896acddbb3bd365f1a1d2af"
+    },
+    "credit-risk-scorecard": {
+      "commit": "28a88254c3790954f9026cc10ce2e67215935e10",
+      "readme_sha256": "8dba7337c71e4a3d5bb593a4f64470bb645a0d6e018458eadb3c3e36fe36353b"
+    },
+    "mobile-wallet-funnel": {
+      "commit": "6c5988df4a3b7f51b0499adc8590bdbdd55855c0",
+      "readme_sha256": "14c757b679941525553b066814ce3a55034d6d81017b902e18c6b2cc8843c556"
+    }
+  },
+  "covers": {
+    "financial-inclusion": {
+      "figure": "pakistan-financial-inclusion/docs/figures/06_map_branch_density.png",
+      "width": 1046,
+      "height": 1046,
+      "source_sha256": "4ead492c3e94628190fd3b5b842c6ce4866a21297bf4ea464a95f4cb91cfc723"
+    },
+    "remittance-corridors": {
+      "figure": "pakistan-remittance-corridors/docs/figures/01_corridor_shares.png",
+      "width": 1100,
+      "height": 1013,
+      "source_sha256": "cd82477c357da63bb696f5c9109021fd03f817db04e7a1007a7be0e36514e00d"
+    },
+    "psx-sectors": {
+      "figure": "psx-sector-risk-return/docs/figures/02_sharpe_ranking.png",
+      "width": 1100,
+      "height": 895,
+      "source_sha256": "ae1f30f8f3c20e3845f0bc22569bd52dc23ae32f44cd01bdc38938d0d4e49342"
+    },
+    "credit-scorecard": {
+      "figure": "credit-risk-scorecard/docs/figures/10_profit_curve.png",
+      "width": 1100,
+      "height": 640,
+      "source_sha256": "dbaf9a9b3c394c309268e2cb7ddb6b30e3e688dc2b902629c9587bcb3815c5fe"
+    },
+    "wallet-funnel": {
+      "figure": "mobile-wallet-funnel/docs/figures/01_funnel.png",
+      "width": 1100,
+      "height": 510,
+      "source_sha256": "6fc1493d129f0628dd4970229c5ac9a79967ccfe5edfd3e7c7e9fbdf04662f93"
+    }
+  }
+}
