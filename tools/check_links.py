@@ -1,4 +1,5 @@
-"""Open every external link on the page and report any that does not answer with a normal page (needs the internet):
+"""Open every external link on every page (home and the five case studies) and report any that does not answer with a normal page
+(needs the internet):
     python -P tools/check_links.py
 The mailto link and links to the portfolio's own, not yet published, repository are listed but not fetched."""
 import re
@@ -8,13 +9,17 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-page = (ROOT / "index.html").read_text(encoding="utf-8")
-links = sorted(set(re.findall(r'href="(https?://[^"]+)"', page)) - {"https://maira-w.github.io/"})
-own = [u for u in links if u.endswith("Maira-W.github.io")]
+pages = [ROOT / "index.html"] + sorted((ROOT / "projects").glob("*/index.html"))
+links: dict[str, int] = {}
+for page in pages:
+    for url in re.findall(r'href="(https?://[^"#]+)', page.read_text(encoding="utf-8")):
+        links[url] = links.get(url, 0) + 1
+links.pop("https://maira-w.github.io/", None)
+own = [u for u in links if u.endswith("Maira-W.github.io") or u.startswith(("https://maira-w.github.io/projects/", "https://maira-w.github.io/assets/"))]
 bad = 0
-for url in links:
+for url in sorted(links):
     if url in own:
-        print(f"skipped (this portfolio's own repository)  {url}")
+        print(f"skipped (this portfolio's own address, not published yet)  {url}")
         continue
     req = urllib.request.Request(url, headers={"User-Agent": "portfolio-link-check/1.0"})
     try:
@@ -27,5 +32,6 @@ for url in links:
     ok = status == 200
     bad += not ok
     print(f"{'ok ' if ok else 'BAD'} {status}  {url}")
-print(f"{len(links) - len(own) - bad} of {len(links) - len(own)} links answered 200")
+checked = len(links) - len(own)
+print(f"{checked - bad} of {checked} links on {len(pages)} pages answered 200")
 sys.exit(1 if bad else 0)

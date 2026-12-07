@@ -52,5 +52,188 @@
       "height": 510,
       "source_sha256": "6fc1493d129f0628dd4970229c5ac9a79967ccfe5edfd3e7c7e9fbdf04662f93"
     }
+  },
+  "figures": {
+    "financial-inclusion": {
+      "01_cross_country_account_vs_income.png": {
+        "width": 1100,
+        "height": 777,
+        "source_sha256": "0afe76e8bb1e1d5092640c4913d244c8e65832372b7a016c967270fe91f6b1d3"
+      },
+      "03_who_is_left_out.png": {
+        "width": 1100,
+        "height": 691,
+        "source_sha256": "69c47981c2580866c5f01b5e72a3a7e3a28773755103330dda04791f81986c4a"
+      },
+      "09_rural_urban_gap.png": {
+        "width": 1100,
+        "height": 692,
+        "source_sha256": "9517f42a6c325796cb7490b2b9bbe4807c39c39b21122b1845c19de518c99191"
+      },
+      "14_planner_outcomes.png": {
+        "width": 1100,
+        "height": 320,
+        "source_sha256": "a5ac50769fd81e787224cd2e839379da464eab49dbc9a7f99ee5b746425e09c1"
+      }
+    },
+    "remittance-corridors": {
+      "02_region_mix.png": {
+        "width": 1060,
+        "height": 740,
+        "source_sha256": "f0dc537ad55aee533265a8901fddeffbf60f3590ebb44784fc7de29c4b3ce271"
+      },
+      "04_monthly_total.png": {
+        "width": 1100,
+        "height": 674,
+        "source_sha256": "4797237176afdc0f5202a8a4c32ea477fe709138f61321b165bc20f9451ca20d"
+      },
+      "06_eid_by_corridor.png": {
+        "width": 1100,
+        "height": 618,
+        "source_sha256": "20681a13baad51576a28e701e4e98cd8706ea00354febf071914b654a272e76f"
+      }
+    },
+    "psx-sectors": {
+      "01_risk_vs_return.png": {
+        "width": 1100,
+        "height": 684,
+        "source_sha256": "6f896285fdf6d1c906aab58e1a449edaf2b627ae21b7157f0dfce38589c8aa30"
+      },
+      "03_growth_of_100.png": {
+        "width": 1100,
+        "height": 660,
+        "source_sha256": "6cce3c01f4bcde72b8e8cfda95aee80e32258c18a84bca4772bf38fa5f618565"
+      },
+      "10_alpha_and_beta.png": {
+        "width": 1100,
+        "height": 796,
+        "source_sha256": "053d8a9784c63408cc5fddb58db341f9fe57b74dae0ba88f43751700cd8a8a98"
+      },
+      "11_out_of_sample.png": {
+        "width": 1100,
+        "height": 498,
+        "source_sha256": "752912cec96f7c5833bed63d3b1a94d99e269d6f24065b4f5e44c221b2c0cd89"
+      }
+    },
+    "credit-scorecard": {
+      "01_default_by_status.png": {
+        "width": 1100,
+        "height": 605,
+        "source_sha256": "a16948f860989f99f2a80cc5d7f88a974f266ecf00f0e80fa3ccd8c855046869"
+      },
+      "08_scorecard_points.png": {
+        "width": 1100,
+        "height": 638,
+        "source_sha256": "a01d41f5b10313e784ea498ec92482d961d3ad6605a6878bf0d59f5deac1b436"
+      },
+      "11_policy_rate_scenarios.png": {
+        "width": 1100,
+        "height": 345,
+        "source_sha256": "97d9960f0a38e20b17da6fa10aaa21fd9a339893fb4dacf93423917b578f475b"
+      },
+      "19_stress_and_pricing.png": {
+        "width": 1100,
+        "height": 376,
+        "source_sha256": "d3bede282ec61cf387a86ba04353682b1e952f9c03a7a302e51ae9b55b944cab"
+      }
+    },
+    "wallet-funnel": {
+      "03_gender_gap.png": {
+        "width": 1100,
+        "height": 402,
+        "source_sha256": "d60d545597f592895403298ee1ebdd8064729a5778670adef203f10a141ce530"
+      },
+      "09_experiment1.png": {
+        "width": 1100,
+        "height": 382,
+        "source_sha256": "ea1bb1f8ccb8d4fb2a242c3e69273ca25c9cef832b1fc7931689a205e29cd45b"
+      },
+      "16_sequential.png": {
+        "width": 1100,
+        "height": 403,
+        "source_sha256": "e34aa39689c18cc9a70a59de883acfbc6a519c9b965d27c8df2d6d5a2197d803"
+      },
+      "21_sindh_launch.png": {
+        "width": 1100,
+        "height": 374,
+        "source_sha256": "72465596b1a800b37783b5df594d69214ecf6941e31fd22bfb86f54d676c28a4"
+      },
+      "13_truth_recovery.png": {
+        "width": 1100,
+        "height": 519,
+        "source_sha256": "f4bdf7104d2579aab4a10bf2e86d59bd95810525bf34bdc39105137c0b104b28"
+      }
+    }
+  },
+  "powerbi": {
+    "financial-inclusion": {
+      "01_overview.png": {
+        "width": 1100,
+        "height": 618,
+        "source_sha256": "e296959fc4bd0939cc0a141888df684ec2c2b6578b97317f672736568710aaa6"
+      },
+      "03_where.png": {
+        "width": 1100,
+        "height": 618,
+        "source_sha256": "eeb106f1bf62f5351d729828b25da0979b1ff038ec597573cd0fec6bfaf2a440"
+      },
+      "05_gaps.png": {
+        "width": 1100,
+        "height": 618,
+        "source_sha256": "e1c32eae3bfb00f7a94fb3e13311097c95a1a7756cb2bdb3bc7066aba61d9e31"
+      },
+      "06_planner.png": {
+        "width": 1100,
+        "height": 618,
+        "source_sha256": "85ff9bc38d7fa2c2f95daf0c566f587e216d6905ea4bbe17fb41582ee5bae9ea"
+      }
+    },
+    "remittance-corridors": {},
+    "psx-sectors": {
+      "01_overview.png": {
+        "width": 1100,
+        "height": 619,
+        "source_sha256": "1c6a714d2aa038e4d677ec43860e0e1b402612c4417136f7185f8945b617050b"
+      },
+      "06_alpha.png": {
+        "width": 1100,
+        "height": 619,
+        "source_sha256": "a153287682f32fdbde70e0364f44e5ad1cea193d857bf3e6547c95f99357a118"
+      },
+      "07_moves.png": {
+        "width": 1100,
+        "height": 619,
+        "source_sha256": "b6593c662a64f8ace45af60ee7cd0fde56e95f5964100146dc44a6b7a166168c"
+      },
+      "08_oos.png": {
+        "width": 1100,
+        "height": 619,
+        "source_sha256": "3ea9d2dddbb0ab82f86a319097fd206f21d0aea48003e0627dc63aa10459c461"
+      }
+    },
+    "credit-scorecard": {},
+    "wallet-funnel": {}
+  },
+  "data": {
+    "financial-inclusion": {
+      "cross_country.csv": "a97eab2c3edd4e774276817915a3d0b6098db46e67673cb84d9b2c4ce27cb391"
+    },
+    "remittance-corridors": {
+      "corridor_summary.csv": "6a9130d20751bbb590a9e580627e716787cb1024e378b07de7b1147bd7d42327"
+    },
+    "psx-sectors": {
+      "sector_summary.csv": "36cd188d1cc8ffb1019ae03fbb772247a790bad847602618e7ad222b79614c24",
+      "sector_rank_distribution.csv": "964e5b9b799773b2b43fd9870602a9b47c7009a4c1789b4c52c2bf6a8e62cff7"
+    },
+    "credit-scorecard": {
+      "profit_curve.csv": "e03487947c615b5ada6a3581ab2399f3b24645bdf0a1a149227d53ece049f576",
+      "cutoffs.csv": "a47c6478b77eca171b750b1fad0821e9fd2bd8ae4ff786836e822caf9e72ff8c",
+      "scenarios.csv": "2ef8669909650f0bfda472899f5cec86c5e387a19db1aa3e359248f77825e34f"
+    },
+    "wallet-funnel": {
+      "funnel_overall.csv": "a89a97320c4f578c710d84e8da9f0104afbf54d02f0a1751fac5bc0e0ddab31f",
+      "gender_gap.csv": "19752145028cf7d731d3a7aeb6348e944ad6af1439f0f867b63f6ba023b6645f",
+      "exp1_metrics.csv": "cd76fa33dd36d656ba9c3d249dc0f496c932dd5d2d5d7bdadd1b14437255aa0b"
+    }
   }
 }
