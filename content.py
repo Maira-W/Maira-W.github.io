@@ -8,6 +8,12 @@ Inline markup in texts: `code` and **bold** only.
 SITE = {
     "name": "Maira Waheed",                       # from the user's public GitHub profile README: confirm before publishing
     "role": "Data analyst",
+    "org": "Business Data Analytics graduate, fintech major",
+    "about_tools": "I work in Python (pandas, statsmodels, scikit-learn), Power BI with DAX and interactive dashboards, and I keep every "
+                   "project in Git with automated tests.",
+    "card_tools": ["Python", "pandas", "statsmodels", "scikit-learn", "Power BI", "DAX", "Plotly", "Jupyter", "Git", "pytest"],   # each must be among the skills below
+    "lead": "Five projects built from public data. Each has a live dashboard to explore, a memo to read and code anyone can rerun.",
+    "trust": "Every result quoted on this site is checked against the project's own README by an automated build.",
     "title": "Maira Waheed: data analyst portfolio",
     "description": "Data analyst portfolio: five open projects on Pakistan's finance (financial inclusion, remittances, the stock market, "
                    "credit risk, a mobile wallet), each with a live dashboard, a memo and tested code.",
@@ -85,10 +91,26 @@ PROJECTS = [
         ],
         "libs": ["pandas", "statsmodels", "scikit-learn", "plotly", "shapely"],
         "topics": ["Power BI + DAX", "District-level data", "Policy memo"],
-        "cover": {"figure": "06_map_branch_density.png",
-                  "alt": "Map of Pakistan's districts shaded by bank and microfinance branches per 100,000 people: branches thin out "
-                         "away from the big cities.",
-                  "caption": "Branches per 100,000 people, by district"},
+        "accent": "#6aaaf2",
+        "kpis": [
+            {"value": "27%", "label": "of Pakistani adults have a financial account",
+             "proof": ["Only 27% of Pakistani adults have a financial account"]},
+            {"value": "6th lowest", "label": "of 138 economies for account ownership",
+             "proof": ["Pakistan ranks 6th lowest of 138 economies for account ownership"]},
+            {"value": "30% vs 95%", "label": "of women and of men own a mobile phone, the widest gap of 138 economies",
+             "proof": ["Only 30% of women own a mobile phone against 95% of men: the largest gap among 138 economies"]},
+        ],
+        "shot": {"alt": "The first tab of the interactive dashboard, headed \"The short version\": six headline figures and six numbered "
+                        "findings on who is left out of Pakistan's formal finance.",
+                 "caption": "The interactive dashboard, first tab"},
+        "tools": [
+            {"key": "python", "proof": []},
+            {"key": "powerbi", "proof": ["73 DAX measures"]},
+            {"key": "dashboard", "proof": ["seven tabs, a district map and a branch-placement planner"]},
+            {"key": "notebook", "proof": ["Analysis notebook"]},
+            {"key": "tests", "proof": ["actions/workflows/ci.yml/badge.svg"]},
+            {"key": "memo", "proof": ["Recommendation memo"]},
+        ],
         "memo": True,
     },
     {
@@ -129,9 +151,25 @@ PROJECTS = [
         ],
         "libs": ["pandas", "statsmodels", "plotly"],
         "topics": ["Seasonality", "Placebo test", "Time series"],
-        "cover": {"figure": "01_corridor_shares.png",
-                  "alt": "Bar chart of Pakistan's FY26 remittances by sending country: Saudi Arabia, UAE, UK and USA are the four largest.",
-                  "caption": "Share of FY26 remittances by sending country"},
+        "accent": "#4fd68a",
+        "kpis": [
+            {"value": "$41.6 bn", "label": "sent home by overseas Pakistanis in the year to June 2026",
+             "proof": ["$41.6 billion", "in the year to June 2026"]},
+            {"value": "69%", "label": "of it carried by four corridors: Saudi Arabia, UAE, UK and USA",
+             "proof": ["Four corridors carry 69% of it:", "Saudi Arabia, UAE, UK and USA"]},
+            {"value": "+10.6%", "label": "above trend before Eid, but 12% of made-up Eid calendars find a lift as large",
+             "proof": ["In the 21 days before Eid, remittances run about **+10.6%** above trend",
+                       "That is borderline: 12% of made-up Eid calendars find a lift as large."]},
+        ],
+        "shot": {"alt": "The first tab of the interactive dashboard, \"The big picture\": four headline figures, a short summary, a bar "
+                        "chart of FY26 remittances by sending country and a stacked chart of the share by region over the years.",
+                 "caption": "The interactive dashboard, first tab"},
+        "tools": [
+            {"key": "python", "proof": []},
+            {"key": "dashboard", "proof": ["five tabs: the big picture, corridors, when money arrives, where to focus, method"]},
+            {"key": "tests", "proof": ["actions/workflows/ci.yml/badge.svg"]},
+            {"key": "memo", "proof": ["Recommendation memo"]},
+        ],
         "memo": True,
     },
     {
@@ -177,10 +215,26 @@ PROJECTS = [
         ],
         "libs": ["pandas", "numpy", "matplotlib", "yfinance"],
         "topics": ["Sharpe ratio", "Bootstrap resampling", "Multiple-testing correction", "Power BI + DAX"],
-        "cover": {"figure": "02_sharpe_ranking.png",
-                  "alt": "Chart of the 22 sector Sharpe ratios with 95% ranges from resampling: the ranges overlap, so the top cannot "
-                         "be separated with confidence.",
-                  "caption": "Sharpe ratio by sector, with 95% ranges"},
+        "accent": "#f0b44c",
+        "kpis": [
+            {"value": "1.25", "label": "Sharpe ratio of the top sector, Fertilizer (the market: 0.40)",
+             "proof": ["the leaders were Fertilizer (1.25)", "The market's Sharpe ratio was 0.40"]},
+            {"value": "54%", "label": "of resampled histories in which Fertilizer finishes first",
+             "proof": ["Fertilizer finishes first in only 54% of the resampled histories"]},
+            {"value": "0.087", "label": "p-value of Fertilizer's alpha once all 22 sectors are allowed for",
+             "proof": ["0.087 once all 22 sectors are allowed for"]},
+        ],
+        "shot": {"alt": "The first tab of the interactive dashboard, \"The answer\": four headline figures, a short summary, a risk-and-return "
+                        "chart of the sectors and each sector's Sharpe ratio with its 95% range.",
+                 "caption": "The interactive dashboard, first tab"},
+        "tools": [
+            {"key": "python", "proof": []},
+            {"key": "powerbi", "proof": ["85 DAX measures"]},
+            {"key": "dashboard", "proof": ["eight tabs"]},
+            {"key": "notebook", "proof": ["notebooks/sector_risk_return.ipynb"]},
+            {"key": "tests", "proof": ["actions/workflows/ci.yml/badge.svg"]},
+            {"key": "memo", "proof": ["Memo"]},
+        ],
         "memo": True,
     },
     {
@@ -226,10 +280,26 @@ PROJECTS = [
         ],
         "libs": ["scikit-learn", "statsmodels", "lightgbm", "pandas"],
         "topics": ["Credit scoring", "Calibration", "Fairness audit"],
-        "cover": {"figure": "10_profit_curve.png",
-                  "alt": "Line chart of profit per account against the share of accounts approved, for the scorecard and gradient "
-                         "boosting: profit peaks and then falls steeply as riskier accounts are approved.",
-                  "caption": "Profit per account against the share approved"},
+        "accent": "#f2805a",
+        "kpis": [
+            {"value": "0.768", "label": "AUC on 6,000 hold-out accounts (gradient boosting gets 0.792)",
+             "proof": ["On 6,000 hold-out accounts the scorecard has an AUC of **0.768**", "gradient boosting gets 0.792"]},
+            {"value": "13.4%", "label": "the highest default risk worth approving at the 12% policy rate",
+             "proof": ["its probability of default is under **13.4%**, which is a score of **535** or more",
+                       "policy rate, 12% on 27 October 2026"]},
+            {"value": "7.7%", "label": "the same line at the 22% policy-rate peak of June 2023",
+             "proof": ["at the 22% peak of 27 June 2023 it is 7.7%"]},
+        ],
+        "shot": {"alt": "The first tab of the interactive dashboard, \"The answer\": five headline figures, the answer under stated "
+                        "assumptions, profit per account by approval rule and a table of risk bands.",
+                 "caption": "The interactive dashboard, first tab"},
+        "tools": [
+            {"key": "python", "proof": []},
+            {"key": "dashboard", "proof": ["no server needed"]},
+            {"key": "notebook", "proof": ["Walkthrough notebook"]},
+            {"key": "tests", "proof": ["actions/workflows/ci.yml/badge.svg"]},
+            {"key": "memo", "proof": ["Recommendation memo"]},
+        ],
         "memo": True,
     },
     {
@@ -279,10 +349,25 @@ PROJECTS = [
         ],
         "libs": ["pandas", "statsmodels", "scipy"],
         "topics": ["A/B testing", "Sequential testing", "Causal inference", "Simulation"],
-        "cover": {"figure": "01_funnel.png",
-                  "alt": "Bar chart of the share of installs reaching each step of the sign-up funnel within 30 days; the biggest drop "
-                         "is at CNIC verification.",
-                  "caption": "Share of installs reaching each step within 30 days"},
+        "accent": "#b49bf5",
+        "kpis": [
+            {"value": "37.9%", "label": "of 64,546 installs made a first transaction within 30 days",
+             "proof": ["Of 64,546 installs up to 1 December, 37.9% made a first transaction within 30 days."]},
+            {"value": "+3.1 pts", "label": "more first transactions from a simpler CNIC check (95% CI +1.5 to +4.6)",
+             "proof": ["+3.1 percentage points (95% CI +1.5 to +4.6; p < 0.001)"]},
+            {"value": "64 of 69", "label": "planted effects inside the analysis's 95% intervals (93%)",
+             "proof": ["Its 95% intervals covered 64 of the 69 planted values (93%)"]},
+        ],
+        "shot": {"alt": "The first tab of the interactive dashboard, \"The answer\": a note that the users are simulated, five headline "
+                        "figures, what to do and what the analysis found.",
+                 "caption": "The interactive dashboard, first tab"},
+        "tools": [
+            {"key": "python", "proof": []},
+            {"key": "dashboard", "proof": ["Interactive dashboard"]},
+            {"key": "notebook", "proof": ["Walkthrough notebook"]},
+            {"key": "tests", "proof": ["actions/workflows/ci.yml/badge.svg"]},
+            {"key": "memo", "proof": ["Recommendation memo"]},
+        ],
         "memo": True,
     },
 ]

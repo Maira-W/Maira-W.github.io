@@ -12,7 +12,8 @@ CASES = {
         "note": None,
         "sections": {"found": "What the data show", "shows": "What this project shows", "how": "How it works", "limits": "Limitations",
                      "reproduce": "Reproduce it"},
-        "figures": ["01_cross_country_account_vs_income.png", "03_who_is_left_out.png", "09_rural_urban_gap.png", "14_planner_outcomes.png"],
+        "figures": ["06_map_branch_density.png", "01_cross_country_account_vs_income.png", "03_who_is_left_out.png", "09_rural_urban_gap.png",
+                    "14_planner_outcomes.png"],
         "powerbi": ["01_overview.png", "03_where.png", "05_gaps.png", "06_planner.png"],
         "faq": [
             {"q": "Why combine four sources instead of using one survey?",
@@ -36,7 +37,7 @@ CASES = {
         "note": None,
         "sections": {"found": "What the data show", "do": "What to do with it", "how": "How it works", "limits": "Limitations",
                      "reproduce": "Reproduce it"},
-        "figures": ["02_region_mix.png", "04_monthly_total.png", "06_eid_by_corridor.png"],
+        "figures": ["01_corridor_shares.png", "02_region_mix.png", "04_monthly_total.png", "06_eid_by_corridor.png"],
         "powerbi": [],
         "faq": [
             {"q": "How sure are you that money arrives early before Eid?",
@@ -60,7 +61,7 @@ CASES = {
         "note": None,
         "sections": {"found": "What the data show", "do": "What to take from it", "how": "How it works", "limits": "Limitations",
                      "reproduce": "Reproduce it"},
-        "figures": ["01_risk_vs_return.png", "03_growth_of_100.png", "10_alpha_and_beta.png", "11_out_of_sample.png"],
+        "figures": ["02_sharpe_ranking.png", "01_risk_vs_return.png", "03_growth_of_100.png", "10_alpha_and_beta.png", "11_out_of_sample.png"],
         "powerbi": ["01_overview.png", "06_alpha.png", "07_moves.png", "08_oos.png"],
         "faq": [
             {"q": "Does Fertilizer's record mean it will keep winning?",
@@ -83,7 +84,8 @@ CASES = {
         "intro": ["**Who will miss next month's card payment", "A points scorecard of the kind banks use"],
         "note": "> **Read this first.**",
         "sections": {"found": "The answer", "how": "What was done", "limits": "What this cannot tell you", "reproduce": "Run it"},
-        "figures": ["01_default_by_status.png", "08_scorecard_points.png", "11_policy_rate_scenarios.png", "19_stress_and_pricing.png"],
+        "figures": ["10_profit_curve.png", "01_default_by_status.png", "08_scorecard_points.png", "11_policy_rate_scenarios.png",
+                    "19_stress_and_pricing.png"],
         "powerbi": [],
         "faq": [
             {"q": "Why use Taiwanese data in a project about Pakistan?",
@@ -110,7 +112,7 @@ CASES = {
         "sections": {"found": "What the analysis found", "do": "What to do", "how": "What is real and what is simulated", "limits": "Limits",
                      "reproduce": "Run it"},
         "how_title": "What is real and what is simulated",
-        "figures": ["03_gender_gap.png", "09_experiment1.png", "16_sequential.png", "21_sindh_launch.png", "13_truth_recovery.png"],
+        "figures": ["01_funnel.png", "03_gender_gap.png", "09_experiment1.png", "16_sequential.png", "21_sindh_launch.png", "13_truth_recovery.png"],
         "powerbi": [],
         "faq": [
             {"q": "Why simulate the app instead of using real data?",

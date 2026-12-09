@@ -75,6 +75,10 @@ def collect_checks() -> list[tuple[str, str, str, bool]]:
             for i, item in enumerate(p[kind]):
                 checks += [(f"{p['id']}: {kind}[{i}]", r, t, False) for t in item["proof"]]
         checks += [(f"{p['id']}: limit", r, t, False) for t in p["limit"]["proof"]]
+        for tool in p["tools"]:
+            checks += [(f"{p['id']}: tool {tool['key']}", r, t, False) for t in tool["proof"]]
+        for i, kpi in enumerate(p["kpis"]):
+            checks += [(f"{p['id']}: key result {i}", r, t, False) for t in kpi["proof"]]
         for i, q in enumerate(K.CASES[p["id"]]["faq"]):
             checks += [(f"{p['id']}: faq[{i}]", r, t, False) for t in q["proof"]]
     for h in C.HOW:
@@ -105,6 +109,16 @@ def failed_checks(sources: dict) -> list[str]:
         for lib in group["libs"]:
             if not re.search(rf"^{re.escape(lib.lower())}\b", all_reqs, re.M):
                 bad.append(f"skills: {lib} is in none of the projects' requirements.txt")
+    for p in C.PROJECTS:                                    # every number in a key result must be in the README text that backs it
+        for i, kpi in enumerate(p["kpis"]):
+            backing = norm(" ".join(kpi["proof"]).replace("**", ""))
+            for number in re.findall(r"\d+(?:[.,]\d+)*", f"{kpi['value']} {kpi['label']}"):
+                if number not in backing:
+                    bad.append(f"{p['id']}: key result {i} shows {number}, which its proof text does not contain")
+    skills_text = " ".join(g["group"] + " " + " ".join(g["items"]) for g in C.SKILLS).lower()
+    for tool in C.SITE["card_tools"]:                       # the tools on the profile card must be among the skills
+        if tool.lower() not in skills_text:
+            bad.append(f"profile card: {tool} is not among the skills")
     return bad
 
 
@@ -120,9 +134,10 @@ def to_webp(src: Path, dest: Path, width: int = COVER_WIDTH, quality: int = 82) 
 
 
 def refresh() -> None:
-    """Copy the READMEs, requirements, result tables, figures and Power BI page pictures from this PC."""
+    """Copy the READMEs, requirements, result tables, figures and Power BI page pictures from this PC.
+    The cover pictures (the dashboards' first tabs) are made by tools/make_shots.py, so they are kept as they are."""
     SRC.mkdir(exist_ok=True)
-    mf: dict = {"projects": {}, "covers": {}, "figures": {}, "powerbi": {}, "data": {}}
+    mf: dict = {"projects": {}, "covers": manifest().get("covers", {}), "figures": {}, "powerbi": {}, "data": {}}
     for p in C.PROJECTS:
         repo_dir = DESKTOP / p["repo"]
         readme = (repo_dir / "README.md").read_bytes()
@@ -130,8 +145,6 @@ def refresh() -> None:
         (SRC / f"{p['repo']}.requirements.txt").write_bytes((repo_dir / "requirements.txt").read_bytes())
         sha = subprocess.run(["git", "-C", str(repo_dir), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
         mf["projects"][p["repo"]] = {"commit": sha, "readme_sha256": hashlib.sha256(readme.replace(b"\r\n", b"\n")).hexdigest()}
-        fig = repo_dir / "docs" / "figures" / p["cover"]["figure"]
-        mf["covers"][p["id"]] = {"figure": f"{p['repo']}/docs/figures/{p['cover']['figure']}", **to_webp(fig, IMG / f"{p['id']}.webp", quality=84)}
         case = K.CASES[p["id"]]
         mf["figures"][p["id"]] = {f: to_webp(repo_dir / "docs" / "figures" / f, IMG / p["id"] / (Path(f).stem + ".webp")) for f in case["figures"]}
         mf["powerbi"][p["id"]] = {f: to_webp(repo_dir / "docs" / "powerbi_pages" / f, IMG / p["id"] / "powerbi" / (Path(f).stem + ".webp"))
@@ -473,13 +486,54 @@ ICONS = {
     "download": '<path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
     "sun": '<circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
     "moon": '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
-    "menu": '<path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+    "share": '<path d="M14 4.5 19.5 10 14 15.5M19.5 10H10A5.5 5.5 0 0 0 4.5 15.5V19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+    "cap": '<path d="M2.5 9.5 12 5l9.5 4.5L12 14zM6.5 11.5v4.3c0 1.3 2.5 2.7 5.5 2.7s5.5-1.4 5.5-2.7v-4.3M21.5 9.5V15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    "chevron": '<path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
+    "arrow": '<path d="M19 12H5m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    "folder": '<path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2.2h8a1.5 1.5 0 0 1 1.5 1.5v7.8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+    "grid": '<path d="M5 4.5h5.5V10H5zM13.5 4.5H19V10h-5.5zM5 14h5.5v5.5H5zM13.5 14H19v5.5h-5.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+    "info": '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5.2M12 7.7v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    "code": '<path d="M8.5 8 4 12l4.5 4M15.5 8l4.5 4-4.5 4M13.6 5.5l-3.2 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    "bars": '<path d="M5.5 20v-7M12 20V4M18.5 20V9" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>',
+    "layout": '<path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4zM4 9.5h16M10 9.5V20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+    "shield": '<path d="M12 3.5 5 6v5.5c0 4.2 2.8 7.2 7 9 4.2-1.8 7-4.8 7-9V6zM9 12l2.2 2.2L15.2 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    "check": '<path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    "close": '<path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    "prev": '<path d="m14.5 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    "next": '<path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    "copy": '<path d="M9.5 8.5h8a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 8 18v-8a1.5 1.5 0 0 1 1.5-1.5zM5 15.5V6A1.5 1.5 0 0 1 6.5 4.5H15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
 }
+
+TOOL_LABELS = {"python": "Python", "powerbi": "Power BI", "dashboard": "Interactive dashboard", "notebook": "Jupyter notebook",
+               "tests": "Automated tests", "memo": "Memo"}
+TOOL_ICONS = {"python": "code", "powerbi": "bars", "dashboard": "layout", "notebook": "book", "tests": "shield", "memo": "doc"}
 
 
 def icon(name: str, size: int = 18) -> str:
     fill = ' fill="currentColor"' if name == "github" else ""
     return f'<svg class="ico" width="{size}" height="{size}" viewBox="0 0 24 24"{fill} aria-hidden="true" focusable="false">{ICONS[name]}</svg>'
+
+
+def initials(name: str) -> str:
+    return "".join(w[0] for w in name.split()[:2]).upper()
+
+
+def photo_file() -> Path | None:
+    """A photo, if one has been put in assets/img/ as profile.jpg, .png or .webp; otherwise the pages show the initials."""
+    for ext in ("jpg", "jpeg", "png", "webp"):
+        f = IMG / f"profile.{ext}"
+        if f.exists():
+            return f
+    return None
+
+
+def avatar(root: str, size: int, cls: str = "", decorative: bool = False) -> str:
+    """The profile photo if there is one, else a circle with the initials. Next to the name it is decorative (empty alt text)."""
+    photo = photo_file()
+    if photo:
+        alt = "" if decorative else f"Photo of {esc(C.SITE['name'])}"
+        return f'<img class="avatar {cls}" src="{root}assets/img/{photo.name}" width="{size}" height="{size}" alt="{alt}" decoding="async">'
+    return f'<span class="avatar {cls}" aria-hidden="true">{esc(initials(C.SITE["name"]))}</span>'
 
 
 def project_links(p: dict) -> dict[str, str]:
@@ -496,54 +550,63 @@ FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
            "text-anchor='middle' fill='white'%3EM%3C/text%3E%3C/svg%3E")
 
 
-def shell(*, root: str, title: str, description: str, url: str, og: str, body: str, ld: dict | list, scripts: list[str], nav_home: bool) -> str:
+def shell(*, root: str, title: str, description: str, url: str | None, og: str | None, body: str, ld: dict | list | None, scripts: list[str],
+          kind: str) -> str:
+    """The frame around every page. kind is "home", "project" (adds the reading-progress bar) or "lost" (the 404 page: not indexed)."""
     s = C.SITE
-    nav = [("projects", "Projects"), ("skills", "Skills"), ("how", "How I work"), ("about", "About")]
-    base = "" if nav_home else root
-    links = "".join(f'<a href="{base}#{i}" data-section="{i}">{t}</a>' for i, t in nav)
     scripts_html = "".join(f'<script src="{root}assets/js/{name}" defer></script>' for name in scripts)
-    brand_href = root or "#top"
+    if kind == "home":
+        brand_href = "#top"
+        pill = f'<a class="pill" href="{esc(s["github"])}"><span>GitHub</span>{icon("link", 16)}</a>'
+    else:
+        brand_href = root
+        pill = f'<a class="pill" href="{root}#projects">{icon("arrow", 16)}<span>All projects</span></a>'
+    head = ""
+    if url:
+        head += f'\n  <link rel="canonical" href="{esc(url)}">\n  <meta property="og:url" content="{esc(url)}">'
+    if og:
+        head += f'\n  <meta property="og:type" content="website">\n  <meta property="og:title" content="{esc(title)}">' \
+                f'\n  <meta property="og:description" content="{esc(description)}">\n  <meta property="og:image" content="{esc(og)}">' \
+                '\n  <meta name="twitter:card" content="summary_large_image">'
+    if kind == "lost":
+        head += '\n  <meta name="robots" content="noindex">'
+    if ld:
+        head += f'\n  <script type="application/ld+json">{json.dumps(ld)}</script>'
+    progress = '\n    <div class="progress" aria-hidden="true"><span></span></div>' if kind == "project" else ""
     return f"""<!doctype html>
-<html lang="en">
+<html lang="en" class="is-{kind}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{esc(title)}</title>
   <meta name="description" content="{esc(description)}">
-  <meta name="theme-color" content="#1f63b8">
-  <link rel="canonical" href="{esc(url)}">
+  <meta name="theme-color" content="#252525">
   <link rel="icon" href="{FAVICON}">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="{esc(title)}">
-  <meta property="og:description" content="{esc(description)}">
-  <meta property="og:url" content="{esc(url)}">
-  <meta property="og:image" content="{esc(og)}">
-  <meta name="twitter:card" content="summary_large_image">
+  <link rel="apple-touch-icon" href="{root}assets/apple-touch-icon.png">{head}
   <script>document.documentElement.classList.add("js"); try {{ var t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; }} catch (e) {{}}</script>
   <link rel="stylesheet" href="{root}assets/css/style.css">
   <link rel="stylesheet" href="{root}assets/css/case.css">
-  <script type="application/ld+json">{json.dumps(ld)}</script>
 </head>
-<body>
+<body class="{'home' if kind == 'home' else 'project'}">
   <a class="skip" href="#main">Skip to the content</a>
-  <header class="site-header">
-    <div class="wrap bar">
-      <a class="brand" href="{brand_href}" aria-label="{esc(s['name'])}, home"><span class="mark" aria-hidden="true">M</span><span>{esc(s['name'])}</span></a>
-      <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">{icon('menu', 22)}</button>
-      <nav id="site-nav" aria-label="Main">
-        {links}
-        <a class="btn small primary" href="{base}#contact">Contact</a>
-      </nav>
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="{brand_href}" aria-label="{esc(s['name'])}, home"><span class="mark" aria-hidden="true">{esc(initials(s['name'])[:1])}</span><span class="brand-name">{esc(s['name'])}</span></a>
       <button class="theme" type="button" aria-label="Switch between light and dark colours">
         <span class="when-light">{icon('moon', 20)}</span><span class="when-dark">{icon('sun', 20)}</span>
       </button>
-    </div>
+      {pill}
+    </div>{progress}
   </header>
 {body}
   <footer class="site-footer">
-    <div class="wrap">
-      <p>© 2026 {esc(s['name'])}. Updated {esc(s['updated'])}. <a href="https://github.com/{GITHUB_USER}/{GITHUB_USER}.github.io">Source of this page</a></p>
-      <p><a href="{root}assets/{PDF_NAME}">One-page summary (PDF)</a> <span aria-hidden="true">·</span> <a href="#top">Back to the top</a></p>
+    <div class="foot-in">
+      <p>© 2026 {esc(s['name'])} <span aria-hidden="true">·</span> Updated {esc(s['updated'])}</p>
+      <ul class="foot-links">
+        <li><a href="{root}assets/{PDF_NAME}">One-page summary (PDF)</a></li>
+        <li><a href="https://github.com/{GITHUB_USER}/{GITHUB_USER}.github.io">Source of this page</a></li>
+        <li><a href="#top">Back to the top</a></li>
+      </ul>
     </div>
   </footer>
 {scripts_html}
@@ -560,7 +623,7 @@ def matrix_rows() -> list[dict]:
 def render_matrix() -> str:
     head = ""
     for i, p in enumerate(C.PROJECTS, start=1):
-        head += (f'<th scope="col"><a href="{case_url(p)}" title="{esc(p["title"])}"><span class="mx-n" aria-hidden="true">{i}</span>'
+        head += (f'<th scope="col"><a href="{case_url(p)}" title="{esc(p["title"])}"><span class="mx-n" style="--pc:{p["accent"]}" aria-hidden="true">{i}</span>'
                  f'<span class="sr-only">{esc(p["title"])}</span></a></th>')
     body = ""
     for row in matrix_rows():
@@ -573,125 +636,163 @@ def render_matrix() -> str:
                 cells += '<td><span class="sr-only">not shown</span></td>'
         body += (f'<tr data-row="{row["id"]}"><th scope="row"><span class="skill-name">{esc(row["skill"])}</span> '
                  f'<button class="skill-filter" type="button" data-row="{row["id"]}" hidden>Show projects</button></th>{cells}</tr>')
-    legend = " ".join(f'<span><b>{i}</b> {esc(p["title"])}</span>' for i, p in enumerate(C.PROJECTS, start=1))
+    legend = " ".join(f'<span><b style="--pc:{p["accent"]}">{i}</b> {esc(p["title"])}</span>' for i, p in enumerate(C.PROJECTS, start=1))
     cap = "Which project shows which skill. A dot means the project's README names it."
     return (f'<div class="matrix-wrap"><table class="matrix"><caption class="sr-only">{esc(cap)}</caption>'
             f'<thead><tr><th scope="col">Skill</th>{head}</tr></thead><tbody>{body}</tbody></table></div>'
             f'<p class="matrix-legend">{legend}</p>')
 
 
+def address_of(p: dict) -> str:
+    """The live dashboard's address as it would show in a browser's address bar (for the picture frames)."""
+    return project_links(p)["dashboard"].removeprefix("https://").rstrip("/")
+
+
+def frame(p: dict, img: str) -> str:
+    """A dashboard picture inside a browser-style frame. The bar is decoration, so it is hidden from screen readers."""
+    return (f'<div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>{esc(address_of(p))}</span></div>'
+            f'{img}</div>')
+
+
+def kpi_items(p: dict) -> str:
+    return "".join(f'<li><strong class="kpi-v">{esc(k["value"])}</strong> <span class="kpi-l">{esc(k["label"])}</span></li>' for k in p["kpis"])
+
+
 def render_card(i: int, p: dict, covers: dict) -> str:
-    links = project_links(p)
+    """One project as a card: the dashboard's picture in a frame, the title, three key results and the topics. The whole card is the link."""
     cv = covers[p["id"]]
-    rows_for = " ".join(r["id"] for r in matrix_rows() if p["id"] in r["projects"])
-    findings = "".join(f"<li>{rich(f['text'])}</li>" for f in p["findings"])
-    how = "".join(f"<li>{rich(h['text'])}</li>" for h in p["how"])
-    made = "".join(f"<li>{rich(m['text'])}</li>" for m in p["made"])
-    tags = "".join(f"<li>{esc(t)}</li>" for t in p["libs_display"] + p["topics"])
+    pid = p["id"]
+    rows_for = " ".join(r["id"] for r in matrix_rows() if pid in r["projects"])
+    chips = "".join(f'<span class="chip">{esc(t)}</span>' for t in p["topics"][:3])
+    eager = "eager" if i == 1 else "lazy"
+    small = avatar("", 26, "xs", decorative=True)
+    img = (f'<img class="pcard-thumb" src="assets/img/{pid}.webp" width="{cv["width"]}" height="{cv["height"]}" alt="{esc(p["shot"]["alt"])}" '
+           f'loading="{eager}" decoding="async">')
     return f"""
-      <article class="project" id="{p['id']}" data-rows="{rows_for}" aria-labelledby="{p['id']}-title">
-        <figure class="project-media">
-          <a href="{case_url(p)}" class="media-link" aria-label="Read the {esc(p['title'])} case study">
-            <img src="assets/img/{p['id']}.webp" width="{cv['width']}" height="{cv['height']}" alt="{esc(p['cover']['alt'])}" loading="lazy" decoding="async">
-          </a>
-          <figcaption>{esc(p['cover']['caption'])}</figcaption>
-        </figure>
-        <div class="project-body">
-          <p class="eyebrow"><span class="num">{i:02d}</span> {esc(p['topic'])}</p>
-          <h3 id="{p['id']}-title"><a class="title-link" href="{case_url(p)}">{esc(p['title'])}</a></h3>
-          <p class="subtitle">{esc(p['subtitle'])}</p>
-          <p class="pitch">{rich(p['pitch'])}</p>
-          <h4 class="mini">What I found</h4>
-          <ul class="findings">{findings}</ul>
-          <p class="limit"><strong>Honest limit.</strong> {rich(p['limit']['text'])}</p>
-          <ul class="tags" aria-label="Tools and topics">{tags}</ul>
-          <div class="actions">
-            <a class="btn primary" href="{case_url(p)}">{icon('book')}<span>Case study</span></a>
-            <a class="btn" href="{links['dashboard']}">{icon('chart')}<span>Live dashboard</span></a>
-            <a class="btn" href="{links['memo']}">{icon('doc')}<span>Memo</span></a>
-            <a class="btn" href="{links['repo']}">{icon('github')}<span>Code</span></a>
+      <a class="pcard" id="{pid}" href="{case_url(p)}" data-rows="{rows_for}" style="--pc:{p['accent']};--i:{i - 1}" aria-labelledby="{pid}-title" aria-describedby="{pid}-key">
+        {frame(p, img)}
+        <div class="pcard-body">
+          <p class="pcard-topic"><span class="pcard-n" aria-hidden="true">{i:02d}</span>{esc(p['topic'])}</p>
+          <h3 class="pcard-title" id="{pid}-title">{esc(p['title'])}</h3>
+          <p class="pcard-sub">{esc(p['subtitle'])}</p>
+          <div class="pcard-foot">
+            <div class="chips">{chips}</div>
+            <div class="pcard-author">{small}<span>{esc(C.SITE['name'])}</span><span class="go" aria-hidden="true">{icon('next', 16)}</span></div>
           </div>
-          <details class="more">
-            <summary>How I did it, and what is in the repository</summary>
-            <h4 class="mini">How</h4>
-            <ul>{how}</ul>
-            <h4 class="mini">What is in the repository</h4>
-            <ul>{made}</ul>
-          </details>
         </div>
-      </article>"""
+        <ul class="kpis" id="{pid}-key" aria-label="Key results">{kpi_items(p)}</ul>
+      </a>"""
 
 
 def render_home(covers: dict) -> str:
+    """The home page is a profile page: who I am on the left, and on the right tabs for the projects, the skills and the rest."""
     s = C.SITE
     facts = "".join(f'<li><span class="fact-n">{esc(f["number"])}</span><span class="fact-l">{esc(f["label"])}</span></li>' for f in C.FACTS)
-    projects = "".join(render_card(i, p, covers) for i, p in enumerate(C.PROJECTS, start=1))
-    how = "".join(f'<li class="card"><h3>{esc(h["title"])}</h3><p>{rich(h["text"])}</p></li>' for h in C.HOW)
+    cards = "".join(render_card(i, p, covers) for i, p in enumerate(C.PROJECTS, start=1))
+    how = "".join(f'<li class="card"><h4>{esc(h["title"])}</h4><p>{rich(h["text"])}</p></li>' for h in C.HOW)
     skills = "".join(
-        f'<div class="skill-group"><h3>{esc(g["group"])}</h3><ul class="chips">' + "".join(f"<li>{esc(x)}</li>" for x in g["items"]) + "</ul></div>"
+        f'<div class="skill-group"><h4>{esc(g["group"])}</h4><ul class="chips">' + "".join(f"<li>{esc(x)}</li>" for x in g["items"]) + "</ul></div>"
         for g in C.SKILLS)
     about = "".join(f"<p>{rich(t)}</p>" for t in C.ABOUT)
+    links = ""
+    if s["email"]:
+        links += (f'<li class="p-row"><a class="p-link" href="mailto:{esc(s["email"])}">{icon("mail")}<span>{esc(s["email"])}</span></a>'
+                  f'<button class="copy" type="button" data-copy="{esc(s["email"])}" aria-label="Copy the email address">'
+                  f'<span class="copy-ico">{icon("copy", 18)}</span><span class="copy-ok" hidden>{icon("check", 18)}</span></button>'
+                  f'<span class="sr-only" role="status" data-copy-status></span></li>')
+    links += f'<li><a class="p-link" href="{esc(s["github"])}">{icon("github")}<span>github.com/{GITHUB_USER}</span></a></li>'
+    if s["linkedin"]:
+        links += f'<li><a class="p-link" href="{esc(s["linkedin"])}">{icon("link")}<span>LinkedIn</span></a></li>'
+    links += f'<li><a class="p-link" href="assets/{PDF_NAME}">{icon("download")}<span>One-page summary (PDF)</span></a></li>'
     mail = f'<a class="btn primary" href="mailto:{esc(s["email"])}">{icon("mail")}<span>{esc(s["email"])}</span></a>' if s["email"] else ""
     linkedin = f'<a class="btn" href="{esc(s["linkedin"])}">{icon("link")}<span>LinkedIn</span></a>' if s["linkedin"] else ""
+    tabs = ""
+    for n, (key, label, ico) in enumerate([("projects", "Projects", "folder"), ("skills", "Skills", "grid"), ("info", "Info", "info")]):
+        selected = "true" if n == 0 else "false"
+        extra = "" if n == 0 else ' tabindex="-1"'
+        tabs += (f'<button class="tab" role="tab" type="button" id="tab-{key}" aria-controls="{key}" aria-selected="{selected}"{extra}>'
+                 f'{icon(ico, 18)}<span>{label}</span></button>')
+    big = avatar("", 112, "lg")
+    card_tools = "".join(f"<li>{esc(t)}</li>" for t in s["card_tools"])
+    cta_pdf = f'<a class="btn" href="assets/{PDF_NAME}">{icon("download")}<span>One-page summary (PDF)</span></a>'
     body = f"""
-  <main id="main">
-    <section class="hero wrap" id="top">
-      <div class="hero-text">
-        <p class="eyebrow">{esc(s['name'])} <span aria-hidden="true">·</span> {esc(s['role'])}</p>
-        <h1>{esc(s['tagline'])}</h1>
-        <p class="lead">{esc(s['intro'])}</p>
-        <div class="actions">
-          <a class="btn primary big" href="#projects">See the five projects</a>
-          <a class="btn big" href="{esc(s['github'])}">{icon('github')}<span>GitHub</span></a>
-          <a class="btn big" href="#contact">{icon('mail')}<span>Get in touch</span></a>
+  <div class="profile" id="top">
+    <aside class="p-card" aria-label="About {esc(s['name'])}">
+      <div class="p-head">
+        <span class="ring">{big}</span>
+        <h1 class="p-name">{esc(s['name'])}</h1>
+        <p class="p-role">{esc(s['role'])}</p>
+        <p class="p-org">{icon('cap', 18)}<span>{esc(s['org'])}</span></p>
+        <p class="p-open"><span class="live-dot" aria-hidden="true"></span><span>{esc(s['open_to'])}</span></p>
+        <button class="share" type="button" data-share="{esc(s['url'])}">{icon('share', 18)}<span class="share-label">Share Profile</span></button>
+        <span class="sr-only" role="status" data-share-status></span>
+      </div>
+      <details class="p-about" open>
+        <summary class="about-toggle"><span>About</span>{icon('chevron', 18)}</summary>
+        <div class="about-text"><p>{esc(s['intro'])}</p><p>{esc(s['about_tools'])}</p></div>
+      </details>
+      <ul class="p-links">{links}</ul>
+    </aside>
+
+    <main id="main" class="p-main">
+      <div class="tabs" role="tablist" aria-label="Profile sections">{tabs}</div>
+
+      <section class="tabpanel is-on" id="projects" role="tabpanel" aria-labelledby="tab-projects" tabindex="0">
+        <div class="hero">
+          <p class="eyebrow">Data analyst portfolio <span aria-hidden="true">·</span> {esc(s['updated'])}</p>
+          <h2 class="hero-h">{esc(s['tagline'])}</h2>
+          <p class="hero-lead">{esc(s['lead'])}</p>
+          <ul class="chips hero-tools" aria-label="Tools I use">{card_tools}</ul>
+          <div class="actions">
+            <a class="btn primary" href="#plist">{icon('folder')}<span>Explore the projects</span></a>
+            {cta_pdf}
+          </div>
+          <p class="trust">{icon('shield', 18)}<span>{esc(s['trust'])}</span></p>
         </div>
-        <p class="open">{esc(s['open_to'])} <a class="dl" href="assets/{PDF_NAME}">{icon('download', 16)}<span>One-page summary (PDF)</span></a></p>
-      </div>
-      <ul class="facts" aria-label="The portfolio at a glance">{facts}</ul>
-    </section>
+        <ul class="facts" aria-label="The portfolio at a glance">{facts}</ul>
+        <p class="filter-status" id="filter-status" role="status" aria-live="polite" hidden></p>
+        <div class="plist" id="plist">{cards}
+        </div>
+      </section>
 
-    <section class="band wrap" id="projects" aria-labelledby="projects-h">
-      <h2 id="projects-h">Five projects, each starting from a question people really ask</h2>
-      <p class="section-lead">Public data in, something a decision-maker can use out: a dashboard to explore, a memo to read, and code anyone can rerun.
-      Each project has a case-study page with an interactive chart. Every result quoted is taken from the project's own README; this site's build stops if one stops matching.</p>
-      <p class="filter-status" id="filter-status" role="status" aria-live="polite" hidden></p>
-      <div class="projects">{projects}
-      </div>
-    </section>
+      <section class="tabpanel" id="skills" role="tabpanel" aria-labelledby="tab-skills" tabindex="0">
+        <h2>Skills, and where each one is shown</h2>
+        <p class="panel-lead">A dot means the project's README names the skill. Choose "Show projects" on a row to see only the projects that show it.</p>
+        {render_matrix()}
+        <h3 class="sub-h">Tools and data I have used</h3>
+        <div class="skills">{skills}</div>
+      </section>
 
-    <section class="band wrap" id="skills" aria-labelledby="skills-h">
-      <h2 id="skills-h">Skills, and where each one is shown</h2>
-      <p class="section-lead">A dot means the project's README names the skill. Choose "Show projects" on a row to filter the five projects above.</p>
-      {render_matrix()}
-      <h3 class="sub-h">Tools and data I have used</h3>
-      <div class="skills">{skills}</div>
-    </section>
-
-    <section class="band wrap" id="how" aria-labelledby="how-h">
-      <h2 id="how-h">How I work</h2>
-      <ul class="cards">{how}</ul>
-    </section>
-
-    <section class="band wrap about" id="about" aria-labelledby="about-h">
-      <h2 id="about-h">About me</h2>
-      <div class="prose">{about}</div>
-    </section>
-
-    <section class="band wrap contact" id="contact" aria-labelledby="contact-h">
-      <h2 id="contact-h">Let's talk</h2>
-      <p class="section-lead">If you are hiring for a data analyst role, I would be glad to hear from you. The quickest way to see how I work is to open a dashboard and read a memo.</p>
-      <div class="actions">
-        {mail}
-        <a class="btn" href="{esc(s['github'])}">{icon('github')}<span>github.com/{GITHUB_USER}</span></a>
-        {linkedin}
-        <a class="btn" href="assets/{PDF_NAME}">{icon('download')}<span>One-page summary (PDF)</span></a>
-      </div>
-    </section>
-  </main>"""
+      <section class="tabpanel" id="info" role="tabpanel" aria-labelledby="tab-info" tabindex="0">
+        <h2 class="sr-only">Info</h2>
+        <div class="info-block" id="about">
+          <h3>About me</h3>
+          <div class="prose">{about}</div>
+        </div>
+        <div class="info-block" id="how">
+          <h3>How I work</h3>
+          <ul class="cards">{how}</ul>
+        </div>
+        <div class="info-block contact" id="contact">
+          <h3>Let's talk</h3>
+          <p class="panel-lead">If you are hiring for a data analyst role, I would be glad to hear from you. The quickest way to see how I work is to open a dashboard and read a memo.</p>
+          <div class="actions">
+            {mail}
+            <a class="btn" href="{esc(s['github'])}">{icon('github')}<span>github.com/{GITHUB_USER}</span></a>
+            {linkedin}
+            <a class="btn" href="assets/{PDF_NAME}">{icon('download')}<span>One-page summary (PDF)</span></a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>"""
+    photo = photo_file()
     ld = {"@context": "https://schema.org", "@type": "Person", "name": s["name"], "jobTitle": s["role"], "url": s["url"],
           "sameAs": [s["github"]] + ([s["linkedin"]] if s["linkedin"] else [])}
+    if photo:
+        ld["image"] = f"{s['url']}assets/img/{photo.name}"
     return shell(root="", title=s["title"], description=s["description"], url=s["url"], og=f"{s['url']}assets/og.png", body=body, ld=ld,
-                 scripts=["site.js"], nav_home=True)
+                 scripts=["site.js"], kind="home")
 
 
 def plain(text: str) -> str:
@@ -715,8 +816,32 @@ def render_case(idx: int, mf: dict) -> str:
     def block(key: str, title: str, inner: str, extra_class: str = "") -> str:
         return (f'<section class="band wrap" id="{key}" aria-labelledby="{key}-h"><h2 id="{key}-h">{title}</h2>{inner}</section>')
 
-    jump = [("question", "The question"), ("explore", "Explore it"), ("found", "What I found")]
+    jump = [("about-project", "About"), ("images", "Images"), ("question", "The question"), ("explore", "Explore it"), ("found", "What I found")]
     parts = []
+    findings = "".join(f"<li>{rich(f['text'])}</li>" for f in p["findings"])
+    how_items = "".join(f"<li>{rich(h['text'])}</li>" for h in p["how"])
+    topics = "".join(f"<li>{esc(t)}</li>" for t in p["topics"])
+    parts.append(block("about-project", "About this project",
+                       f'<div class="about-project"><div class="about-main"><h3 class="mini">Project description</h3><p class="lede">{rich(p["pitch"])}</p>'
+                       f'<h3 class="mini">Key findings</h3><ul class="findings">{findings}</ul>'
+                       f'<p class="limit"><strong>Honest limit.</strong> {rich(p["limit"]["text"])}</p></div>'
+                       f'<div class="about-side"><h3 class="mini">How I did it</h3><ul class="findings">{how_items}</ul>'
+                       f'<h3 class="mini">Python libraries</h3><p>{esc(", ".join(p["libs_display"]))}</p>'
+                       f'<h3 class="mini">Topics</h3><ul class="tags">{topics}</ul></div></div>'))
+    shots = ""
+    for f in case["figures"]:
+        path = f'{root}assets/img/{p["id"]}/{Path(f).stem}.webp'
+        cap = caption_of(repo, "figures", f)
+        shots += (f'<li><figure><a href="{path}" data-lightbox><img src="{path}" width="{figs_mf[f]["width"]}" height="{figs_mf[f]["height"]}" '
+                  f'alt="{esc(cap)}" loading="lazy" decoding="async"></a><figcaption>{esc(cap)}</figcaption></figure></li>')
+    for f in case["powerbi"]:
+        path = f'{root}assets/img/{p["id"]}/powerbi/{Path(f).stem}.webp'
+        cap = caption_of(repo, "powerbi_pages", f)
+        shots += (f'<li><figure><a href="{path}" data-lightbox><img src="{path}" width="{pb_mf[f]["width"]}" height="{pb_mf[f]["height"]}" '
+                  f'alt="Power BI report, {esc(cap)}" loading="lazy" decoding="async"></a><figcaption>Power BI report, {esc(cap)}</figcaption></figure></li>')
+    parts.append(block("images", "Additional project images", f'<ul class="shots">{shots}</ul>'))
+    parts.append(f'<section class="band wrap" id="case" aria-labelledby="case-h"><h2 id="case-h">The full case study</h2>'
+                 f'<p class="section-lead">The question, the data, every result with its limits, the questions an interviewer is likely to ask, and how to run it.</p></section>')
     note = intro_html(repo, [case["note"]]) if case["note"] else ""
     parts.append(block("question", "The question", f'<div class="readme">{intro_html(repo, case["intro"])}{note}</div>'))
     chart = case["chart"]
@@ -735,23 +860,6 @@ def render_case(idx: int, mf: dict) -> str:
     if "do" in secs:
         jump.append(("do", "What to do with it"))
         parts.append(block("do", SECTION_TITLES["do"], f'<div class="readme">{sec("do")}</div>'))
-    figs = ""
-    for f in case["figures"]:
-        path = f'{root}assets/img/{p["id"]}/{Path(f).stem}.webp'
-        cap = caption_of(repo, "figures", f)
-        figs += (f'<figure><a href="{path}"><img src="{path}" width="{figs_mf[f]["width"]}" height="{figs_mf[f]["height"]}" alt="{esc(cap)}" '
-                 f'loading="lazy" decoding="async"></a><figcaption>{esc(cap)}</figcaption></figure>')
-    jump.append(("figures", "Figures"))
-    parts.append(block("figures", "Figures", f'<div class="gallery">{figs}</div>'))
-    if case["powerbi"]:
-        shots = ""
-        for f in case["powerbi"]:
-            path = f'{root}assets/img/{p["id"]}/powerbi/{Path(f).stem}.webp'
-            cap = caption_of(repo, "powerbi_pages", f)
-            shots += (f'<figure><a href="{path}"><img src="{path}" width="{pb_mf[f]["width"]}" height="{pb_mf[f]["height"]}" '
-                      f'alt="Power BI report, {esc(cap)}" loading="lazy" decoding="async"></a><figcaption>{esc(cap)}</figcaption></figure>')
-        jump.append(("powerbi", "Power BI"))
-        parts.append(block("powerbi", "The Power BI report", f'<div class="gallery two">{shots}</div>'))
     if "how" in secs:
         jump.append(("how", "How it was built"))
         parts.append(block("how", esc(case.get("how_title", SECTION_TITLES["how"])), f'<div class="readme">{sec("how")}</div>'))
@@ -769,27 +877,53 @@ def render_case(idx: int, mf: dict) -> str:
     pager = ""
     for q, d, cls in ((prev_p, "Previous project", "prev"), (next_p, "Next project", "next")):
         if q:
-            pager += (f'<a class="pager-card {cls}" href="{case_url(q, root)}"><span class="pager-dir">{d}</span><span class="pager-title">{esc(q["title"])}</span>'
-                      f'<span class="pager-sub">{esc(q["subtitle"])}</span></a>')
+            cq = mf["covers"][q["id"]]
+            thumb = (f'<img class="pager-thumb deco" src="{root}assets/img/{q["id"]}.webp" width="{cq["width"]}" height="{cq["height"]}" alt="" '
+                     f'loading="lazy" decoding="async">')
+            arrow = icon("prev", 16) + f"<span>{d}</span>" if cls == "prev" else f"<span>{d}</span>" + icon("next", 16)
+            text = (f'<span class="pager-text"><span class="pager-dir">{arrow}</span><span class="pager-title">{esc(q["title"])}</span>'
+                    f'<span class="pager-sub">{esc(q["subtitle"])}</span></span>')
+            pager += (f'<a class="pager-card {cls}" href="{case_url(q, root)}" style="--pc:{q["accent"]}">'
+                      f'{thumb + text if cls == "prev" else text + thumb}</a>')
     parts.append(f'<section class="band wrap pager" aria-label="More projects">{pager}</section>')
-    jump_html = "".join(f'<li><a href="#{i}">{esc(t)}</a></li>' for i, t in jump)
-    tags = "".join(f"<li>{esc(t)}</li>" for t in p["libs_display"] + p["topics"])
-    head = f"""
-    <div class="wrap case-head" id="top">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="{root}">Home</a><span aria-hidden="true"> / </span><a href="{root}#projects">Projects</a><span aria-hidden="true"> / </span><span aria-current="page">{esc(p['title'])}</span></nav>
-      <p class="eyebrow"><span class="num">{idx + 1:02d}</span> {esc(p['topic'])}</p>
-      <h1>{esc(p['title'])}</h1>
-      <p class="subtitle">{esc(p['subtitle'])}</p>
-      <div class="actions">
-        <a class="btn primary" href="{links['dashboard']}">{icon('chart')}<span>Live dashboard</span></a>
-        <a class="btn" href="{links['memo']}">{icon('doc')}<span>Memo</span></a>
-        <a class="btn" href="{links['repo']}">{icon('github')}<span>Code</span></a>
-      </div>
-      <ul class="tags" aria-label="Tools and topics">{tags}</ul>
-      <nav class="jump" aria-label="On this page"><span>On this page:</span><ul>{jump_html}</ul></nav>
-    </div>"""
-    body = f'\n  <main id="main">{head}\n    {"".join(parts)}\n  </main>'
+    secbar = (f'<nav class="secbar" aria-label="On this page"><div class="secbar-in"><ul>'
+              + "".join(f'<li><a href="#{i}">{esc(t)}</a></li>' for i, t in jump) + '</ul></div></nav>')
+    kpi_band = (f'<section class="kpi-band wrap" aria-labelledby="kpi-h"><h2 class="sr-only" id="kpi-h">Key results</h2>'
+                f'<ul class="kpi-grid">{kpi_items(p)}</ul>'
+                f'<p class="kpi-note">Each figure is quoted from <a href="{links["repo"]}#readme">the project\'s own README</a>.</p></section>')
     url = f"{s['url']}projects/{p['id']}/"
+    cv = mf["covers"][p["id"]]
+    tools = "".join(f'<li class="tool">{icon(TOOL_ICONS[t["key"]], 22)}<span>{esc(TOOL_LABELS[t["key"]])}</span></li>' for t in p["tools"])
+    author_pic = avatar(root, 46, "md", decorative=True)
+    hero_img = (f'<img src="{root}assets/img/{p["id"]}.webp" width="{cv["width"]}" height="{cv["height"]}" alt="{esc(p["shot"]["alt"])}" decoding="async">')
+    head = f"""
+    <div class="pj-head" id="top">
+      <div class="pj-info">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="{root}">Home</a><span aria-hidden="true"> / </span><a href="{root}#projects">Projects</a><span aria-hidden="true"> / </span><span aria-current="page">{esc(p['title'])}</span></nav>
+        <p class="eyebrow"><span class="num">{idx + 1:02d}</span> {esc(p['topic'])}</p>
+        <h1>{esc(p['title'])}</h1>
+        <p class="subtitle">{esc(p['subtitle'])}</p>
+        <a class="author" href="{root}">{author_pic}<span class="author-text"><strong>{esc(s['name'])}</strong><span>{esc(s['role'])}</span></span></a>
+        <div class="tools-wrap">
+          <ul class="tools" aria-label="Tools used in this project">{tools}</ul>
+          <p class="tools-cap">Tools used in this project</p>
+        </div>
+        <div class="actions">
+          <button class="btn share" type="button" data-share="{esc(url)}">{icon('share')}<span class="share-label">Share</span></button>
+          <span class="sr-only" role="status" data-share-status></span>
+          <a class="btn primary" href="{links['dashboard']}">{icon('layout')}<span>Live dashboard</span></a>
+          <a class="btn" href="{links['memo']}">{icon('doc')}<span>Memo</span></a>
+          <a class="btn" href="{links['repo']}">{icon('github')}<span>Code</span></a>
+        </div>
+      </div>
+      <figure class="pj-hero">
+        <a href="{links['dashboard']}" aria-label="Open the live dashboard: {esc(p['title'])}">
+          {frame(p, hero_img)}
+        </a>
+        <figcaption>{esc(p['shot']['caption'])}. Select it to open the live dashboard.</figcaption>
+      </figure>
+    </div>"""
+    body = f'\n  <main id="main" style="--pc:{p["accent"]}">{head}\n    {kpi_band}\n    {secbar}\n    {"".join(parts)}\n  </main>'
     desc = f"{p['title']}: {p['subtitle']}. {plain(p['pitch'])}"
     ld = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": s["url"]},
@@ -798,7 +932,26 @@ def render_case(idx: int, mf: dict) -> str:
         {"@context": "https://schema.org", "@type": "CreativeWork", "name": p["title"], "author": {"@type": "Person", "name": s["name"]},
          "url": url, "codeRepository": links["repo"]}]
     return shell(root=root, title=f"{p['title']}: case study | {s['name']}", description=desc[:300], url=url, og=f"{s['url']}assets/og/{p['id']}.png",
-                 body=body, ld=ld, scripts=["site.js", "charts.js"], nav_home=False)
+                 body=body, ld=ld, scripts=["site.js", "charts.js"], kind="project")
+
+
+def render_404() -> str:
+    """The page GitHub Pages shows for an address that does not exist. Its links and files are absolute because it can be shown at any path."""
+    s = C.SITE
+    items = "".join(
+        f'<li><a href="/projects/{p["id"]}/" style="--pc:{p["accent"]}"><span class="lost-n" aria-hidden="true">{i}</span>'
+        f'<span><strong>{esc(p["title"])}</strong> <span class="lost-sub">{esc(p["subtitle"])}</span></span></a></li>'
+        for i, p in enumerate(C.PROJECTS, start=1))
+    body = f"""
+  <main id="main" class="lost wrap">
+    <p class="eyebrow" id="top">Error 404</p>
+    <h1>This page does not exist</h1>
+    <p class="section-lead">The address may be mistyped, or the page may have moved. These pages do exist:</p>
+    <ul class="lost-list">{items}</ul>
+    <div class="actions"><a class="btn primary" href="/">{icon('arrow')}<span>Back to the home page</span></a></div>
+  </main>"""
+    return shell(root="/", title=f"Page not found | {s['name']}", description="This page does not exist.", url=None, og=None, body=body, ld=None,
+                 scripts=["site.js"], kind="lost")
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------
@@ -809,30 +962,41 @@ def render_summary() -> str:
     rows = ""
     for i, p in enumerate(C.PROJECTS, start=1):
         links = project_links(p)
-        rows += (f'<section class="proj"><div class="n">{i}</div><div><h2>{esc(p["title"])} <span>{esc(p["subtitle"])}</span></h2>'
-                 f'<p>{rich(p["pitch"])}</p><p class="res"><b>Key result.</b> {rich(p["findings"][0]["text"])}</p>'
-                 f'<p class="lk">{esc(links["dashboard"].replace("https://", ""))} <span>·</span> {esc(links["repo"].replace("https://", ""))}</p></div></section>')
+        stats = "".join(f'<div class="kp"><b>{esc(k["value"])}</b><span>{esc(k["label"])}</span></div>' for k in p["kpis"])
+        rows += (f'<section class="proj" style="--pc:{p["accent"]}"><div class="n">{i}</div><div class="pb"><h2>{esc(p["title"])} <span>{esc(p["subtitle"])}</span></h2>'
+                 f'<p>{rich(p["pitch"])}</p><div class="kps">{stats}</div>'
+                 f'<p class="lk"><a href="{esc(links["dashboard"])}">{esc(links["dashboard"].replace("https://", ""))}</a> <span>·</span> '
+                 f'<a href="{esc(links["repo"])}">{esc(links["repo"].replace("https://", ""))}</a></p></div></section>')
     tools = " · ".join(esc(x) for x in C.SKILLS[0]["items"] + ["Power BI and DAX", "Plotly", "Git and GitHub", "pytest"])
     methods = " · ".join(esc(x) for x in C.SKILLS[3]["items"])
-    how = "".join(f'<p class="sk"><b>{esc(h["title"])}.</b> {rich(h["text"])}</p>' for h in C.HOW)
+    how = '<div class="how">' + "".join(f'<div><b>{esc(h["title"])}.</b> {rich(h["text"])}</div>' for h in C.HOW) + "</div>"
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{esc(s['name'])}: portfolio summary</title><style>
-@page {{ size: A4; margin: 13mm 14mm 11mm 14mm; }}
-* {{ box-sizing: border-box; }}
-body {{ font: 9.1pt/1.38 "Segoe UI", Arial, sans-serif; color: #0e1a29; margin: 0; }}
-header {{ display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid #1f63b8; padding-bottom: 7px; }}
-h1 {{ font-size: 21pt; margin: 0; letter-spacing: -.01em; }} .role {{ color: #1859a8; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 8pt; }}
+@page {{ size: A4; margin: 11mm 14mm 9mm 14mm; }}
+* {{ box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
+body {{ font: 9pt/1.34 "Segoe UI", Arial, sans-serif; color: #0e1a29; margin: 0; }}
+header {{ display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #1f63b8; padding-bottom: 7px; }}
+h1 {{ font-size: 22pt; margin: 0; letter-spacing: -.01em; }} .role {{ color: #1859a8; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 8pt; }}
 .contact {{ text-align: right; font-size: 8.6pt; color: #3c4d61; line-height: 1.5; }}
 .tag {{ font-size: 11pt; font-weight: 600; margin: 9px 0 2px; }} .intro {{ color: #3c4d61; margin: 0 0 6px; }}
-h3 {{ font-size: 8.4pt; text-transform: uppercase; letter-spacing: .09em; color: #1859a8; margin: 9px 0 4px; }}
-.proj {{ display: flex; gap: 9px; padding: 5px 0; border-top: 1px solid #d6dfeb; break-inside: avoid; }}
-.n {{ flex: none; width: 21px; height: 21px; border-radius: 6px; background: #1f63b8; color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 9pt; }}
+h3 {{ font-size: 8.4pt; text-transform: uppercase; letter-spacing: .09em; color: #1859a8; margin: 8px 0 3px; }}
+.proj {{ display: flex; gap: 9px; padding: 5px 0 4px; border-top: 1px solid #d6dfeb; break-inside: avoid; }}
+.n {{ flex: none; width: 21px; height: 21px; border-radius: 6px; background: var(--pc); color: #0b1623; font-weight: 700; display: grid; place-items: center; font-size: 9pt; }}
+.pb {{ flex: 1; min-width: 0; }}
 .proj h2 {{ font-size: 10.4pt; margin: 0; }} .proj h2 span {{ font-weight: 400; color: #3c4d61; font-size: 8.8pt; }}
-.proj p {{ margin: 1.5px 0; }} .res {{ color: #0e1a29; }} .lk {{ color: #1859a8; font-size: 8pt; }} .lk span {{ color: #8a97a6; }}
-.sk {{ margin: 2px 0; }} .sk b {{ color: #0e1a29; }}
-footer {{ margin-top: 7px; border-top: 1px solid #d6dfeb; padding-top: 5px; color: #3c4d61; font-size: 8pt; display: flex; justify-content: space-between; }}
+.proj p {{ margin: 1px 0; }} .lk {{ color: #1859a8; font-size: 8pt; }} .lk span {{ color: #8a97a6; }}
+.kps {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 3px 0 2px; }}
+.kp {{ padding: 2px 7px 3px; border-left: 3px solid var(--pc); border-radius: 0 5px 5px 0; background: #f0f4f9; }}
+.kp b {{ display: block; font-size: 10.6pt; line-height: 1.2; color: #1859a8; }}
+.kp span {{ display: block; font-size: 7.4pt; line-height: 1.25; color: #3c4d61; }}
+.sk {{ margin: 2px 0; font-size: 8.5pt; }} .sk b {{ color: #0e1a29; }}
+.how {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 16px; }}
+.how div {{ padding-top: 3px; border-top: 2px solid #1f63b8; font-size: 8.2pt; line-height: 1.3; color: #3c4d61; }}
+.how b {{ color: #0e1a29; }}
+a {{ color: inherit; text-decoration: none; }}
+footer {{ margin-top: 6px; border-top: 1px solid #d6dfeb; padding-top: 4px; color: #3c4d61; font-size: 8pt; display: flex; justify-content: space-between; }}
 </style></head><body>
 <header><div><div class="role">{esc(s['role'])}</div><h1>{esc(s['name'])}</h1></div>
-<div class="contact">{esc(s['email'])}<br>github.com/{GITHUB_USER}<br>{esc(s['url'].replace('https://', ''))}</div></header>
+<div class="contact"><a href="mailto:{esc(s['email'])}">{esc(s['email'])}</a><br><a href="{esc(s['github'])}">github.com/{GITHUB_USER}</a><br><a href="{esc(s['url'])}">{esc(s['url'].replace('https://', ''))}</a></div></header>
 <p class="tag">{esc(s['tagline'])}</p><p class="intro">{esc(s['intro'])}</p>
 <h3>Five projects, each with a live dashboard, a memo and tested code</h3>{rows}
 <h3>Skills</h3><p class="sk"><b>Tools.</b> {tools}</p><p class="sk"><b>Methods.</b> {methods}</p>
@@ -844,12 +1008,11 @@ footer {{ margin-top: 7px; border-top: 1px solid #d6dfeb; padding-top: 5px; colo
 # ---------------------------------------------------------------------------------------------------------------------------------
 PRETTY = {"numpy": "NumPy", "pandas": "pandas", "scipy": "SciPy", "statsmodels": "statsmodels", "scikit-learn": "scikit-learn",
           "lightgbm": "LightGBM", "plotly": "Plotly", "matplotlib": "Matplotlib", "shapely": "Shapely", "yfinance": "yfinance"}
-HIDE_AS_TAG = {"matplotlib", "numpy"}                                 # shown in the skills list instead
 
 
 def prepare() -> dict:
     for p in C.PROJECTS:
-        p["libs_display"] = [PRETTY.get(x, x) for x in p["libs"] if x not in HIDE_AS_TAG]
+        p["libs_display"] = [PRETTY.get(x, x) for x in p["libs"]]                 # every library the project's requirements.txt names
     return manifest()
 
 
@@ -866,6 +1029,7 @@ def build_all() -> list[Path]:
         path = ROOT / "projects" / p["id"] / "index.html"
         write(path, render_case(i, mf))
         out.append(path)
+    write(ROOT / "404.html", render_404())
     write(ROOT / "robots.txt", f"User-agent: *\nAllow: /\nSitemap: {C.SITE['url']}sitemap.xml\n")
     urls = [C.SITE["url"]] + [f"{C.SITE['url']}projects/{p['id']}/" for p in C.PROJECTS]
     write(ROOT / "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

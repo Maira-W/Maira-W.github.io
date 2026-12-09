@@ -1,13 +1,19 @@
 /* An accessibility audit of the rendered page, in plain JavaScript (no outside code). Paste it into the browser console on any page, or
    run it from a test browser: it returns {theme, contrastFailures, namelessControls, smallTargets, duplicateIds, landmarks, headings, ...}.
    It measures what the browser actually drew: the contrast of every piece of text against the colour behind it (4.5, or 3 for large text),
-   whether every button, link, select and chart has a name, whether tap targets are at least 24 px, and whether ids repeat. */
+   whether every button, link, select and chart has a name, whether tap targets are at least 24 px, and whether ids repeat.
+   It only sees what is showing: on the home page open each of the three tabs in turn and run it again. */
 (function () {
   function parse(c) {
     var m = c.match(/rgba?\(([^)]+)\)/);
+    if (m) {
+      var p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);
+      return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+    }
+    m = c.match(/color\(srgb ([^)]+)\)/);                    // what the browser reports for colours made with color-mix()
     if (!m) return null;
-    var p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);
-    return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
+    var q = m[1].split(/[ \/]+/).filter(Boolean).map(Number);
+    return { r: q[0] * 255, g: q[1] * 255, b: q[2] * 255, a: q.length > 3 ? q[3] : 1 };
   }
   function blend(top, under) {
     var a = top.a;
@@ -32,7 +38,8 @@
     for (var i = layers.length - 1; i >= 0; i--) base = blend(layers[i], base);
     return base;
   }
-  var out = { theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark (system)" : "light (system)", forced: document.documentElement.dataset.theme || "auto" };
+  var out = { theme: document.documentElement.dataset.theme === "light" ? "light" : "dark (the default)", viewport: innerWidth + "x" + innerHeight,
+              horizontalOverflow: document.documentElement.scrollWidth > innerWidth };
   var fails = [], checked = 0, seen = new Set();
   var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
@@ -40,6 +47,7 @@
     if (!node.nodeValue.trim() || !el || seen.has(el)) continue;
     var cs = getComputedStyle(el);
     if (cs.visibility === "hidden" || cs.display === "none" || el.closest("[hidden], script, style, noscript") || el.closest(".sr-only")) continue;
+    if (cs.webkitTextFillColor === "rgba(0, 0, 0, 0)" && cs.backgroundClip === "text") continue;      // the gradient headline: its two ends are checked by tools/check_contrast.py
     var rect = el.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) continue;
     seen.add(el);
@@ -65,7 +73,7 @@
   out.chartsWithoutName = Array.prototype.filter.call(document.querySelectorAll("svg.plot"), function (s) { return !s.getAttribute("aria-label"); }).length;
   out.smallTargets = Array.prototype.filter.call(document.querySelectorAll("a[href], button, select, summary"), function (el) {
     var r = el.getBoundingClientRect(), cs = getComputedStyle(el);
-    if (r.width === 0 || r.height === 0 || cs.display === "inline" || el.closest(".sr-only") || el.closest("p, li, .readme, .site-footer, .crumbs, .jump, .legend, .matrix-legend, .pager-card")) return false;
+    if (r.width === 0 || r.height === 0 || cs.display === "inline" || el.closest(".sr-only") || el.closest("p, li, .readme, .site-footer, .crumbs, .legend, .matrix-legend, .pager-card")) return false;
     return r.width < 24 || r.height < 24;
   }).map(function (el) { return el.tagName + ":" + (el.textContent.trim().slice(0, 20) || el.getAttribute("aria-label")) + " " + Math.round(el.getBoundingClientRect().width) + "x" + Math.round(el.getBoundingClientRect().height); });
   var ids = {}, dup = [];
