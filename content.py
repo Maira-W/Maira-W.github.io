@@ -6,7 +6,7 @@ Inline markup in texts: `code` and **bold** only.
 """
 
 SITE = {
-    "name": "Maira Waheed",                       # from the user's public GitHub profile README: confirm before publishing
+    "name": "Maira Waheed Afzal",                       # her full name: she gave it on 2026-12-10 and chose it for the site on 2026-12-11
     "role": "Data analyst",
     "org": "Business Data Analytics graduate, fintech major",
     "about_tools": "I work in Python (pandas, statsmodels, scikit-learn), Power BI with DAX and interactive dashboards, and I keep every "
@@ -14,7 +14,7 @@ SITE = {
     "card_tools": ["Python", "pandas", "statsmodels", "scikit-learn", "Power BI", "DAX", "Plotly", "Jupyter", "Git", "pytest"],   # each must be among the skills below
     "lead": "Five projects built from public data. Each has a live dashboard to explore, a memo to read and code anyone can rerun.",
     "trust": "Every result quoted on this site is checked against the project's own README by an automated build.",
-    "title": "Maira Waheed: data analyst portfolio",
+    "title": "Maira Waheed Afzal: data analyst portfolio",
     "description": "Data analyst portfolio: five open projects on Pakistan's finance (financial inclusion, remittances, the stock market, "
                    "credit risk, a mobile wallet), each with a live dashboard, a memo and tested code.",
     "tagline": "I turn public data on Pakistan's finance into clear answers, and I say how sure I am.",
@@ -22,7 +22,7 @@ SITE = {
              "from public data, rebuilt with one command, tested, and honest about what it cannot tell you.",
     "url": "https://maira-w.github.io/",
     "github": "https://github.com/Maira-W",
-    "email": "mairawaheed251@gmail.com",           # from the user's public GitHub profile README: confirm before publishing
+    "email": "mairawaheed251@gmail.com",           # confirmed by her on 2026-12-10
     "linkedin": None,
     "open_to": "Open to data analyst roles in Pakistan.",
     "updated": "December 2026",

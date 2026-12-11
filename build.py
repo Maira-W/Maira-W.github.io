@@ -30,7 +30,7 @@ IMG = ROOT / "assets" / "img"
 DESKTOP = Path(r"C:\Users\maira\OneDrive\Desktop")          # where the five projects live on this PC (used only by --refresh)
 GITHUB_USER = "Maira-W"
 COVER_WIDTH = 1100
-PDF_NAME = "Maira_Waheed_Portfolio_Summary.pdf"
+PDF_NAME = "Maira_Waheed_Afzal_Portfolio_Summary.pdf"
 SECTION_TITLES = {"found": "What I found", "shows": "What this project shows", "do": "What to do with it", "how": "How it was built",
                   "limits": "Honest limits", "reproduce": "Run it yourself"}
 

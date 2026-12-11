@@ -1,4 +1,4 @@
-"""Print the one-page summary (build.render_summary) to assets/Maira_Waheed_Portfolio_Summary.pdf with headless Edge (a throw-away profile,
+"""Print the one-page summary (build.render_summary) to assets/Maira_Waheed_Afzal_Portfolio_Summary.pdf with headless Edge (a throw-away profile,
 so the user's browser is not touched), then check that it is one page. Run by hand when the content changes:
     python -P tools/make_pdf.py
 Needs Microsoft Edge (it comes with Windows). The PDF is committed, so nobody else has to run this. Add --preview to also write a picture of it."""

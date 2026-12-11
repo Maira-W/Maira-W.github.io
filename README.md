@@ -1,4 +1,4 @@
-# Portfolio: Maira Waheed, data analyst
+# Portfolio: Maira Waheed Afzal, data analyst
 
 The source of **https://maira-w.github.io/**: a portfolio of five open projects on Pakistan's finance (financial inclusion, remittances,
 the stock market, credit risk and a mobile wallet), each with a live dashboard, a memo, tested code and a case-study page.
